@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eSewaPaymentGateway</title>
+    <!-- CryptoJS library used to generate HMAC SHA256 signature -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <script>
+        // Function triggered when user clicks "Book Now"
+        const handleBook = (busId, amount) => {
+            let tax_amount = 0;
+            let total_amount = amount + tax_amount;
+            let transaction_uuid = busId + "_" + Date.now();
+
+            // Input should be string type and the value of Signed_field_names
+            // total_amount=100,transaction_uuid=11-201-13,product_code=EPAYTEST
+
+            let message = `total_amount=${total_amount},transaction_uuid=${transaction_uuid},product_code=EPAYTEST`;
+            let secret = "8gBm/:&EnhH.1/q"
+            let hash = CryptoJS.HmacSHA256(message, secret);
+            let signature = CryptoJS.enc.Base64.stringify(hash);
+
+            // Fill eSewa Form
+            document.getElementById("amount").value = amount;
+            document.getElementById("tax_amount").value = tax_amount;
+            document.getElementById("total_amount").value = total_amount;
+            document.getElementById("transaction_uuid").value = transaction_uuid;
+            document.getElementById("signature").value = signature;
+
+            // Submit eSewa Form
+            document.getElementById("eSewaForm").submit();
+        }
+    </script>
+
+    <!-- Main Heading for the Page -->
+    <h1 class="page-heading">Available Bus Tickets</h1>
+    <p class="page-subtitle">Select your route and book securely with eSewa</p>
+
+    <!-- Ticket listing container -->
+    <div class="ticket-container">
+
+        <div class="ticket-card">
+            <div class="route">Gulmi → Kathmandu</div>
+            <div class="meta">Bus Type: AC Sleeper</div>
+            <div class="meta">Bus No: LU 1KHA 3030</div>
+            <div class="price">NPR 1800</div>
+            <button class="book-btn" onclick="handleBook('LU1KHA3030', 1800)">Book Now</button>
+        </div>
+
+        <div class="ticket-card">
+            <div class="route">Butwal → Pokhara</div>
+            <div class="meta">Bus Type: Deluxe AC</div>
+            <div class="meta">Bus No: LU 2KHA 4545</div>
+            <div class="price">NPR 1500</div>
+            <button class="book-btn" onclick="handleBook('LU2KHA4545', 1500)">Book Now</button>
+        </div>
+
+        <div class="ticket-card">
+            <div class="route">Kathmandu → Chitwan</div>
+            <div class="meta">Bus Type: Tourist Sofa</div>
+            <div class="meta">Bus No: BA 3KHA 7878</div>
+            <div class="price">NPR 1200</div>
+            <button class="book-btn" onclick="handleBook('BA3KHA7878', 1200)">Book Now</button>
+        </div>
+
+        <div class="ticket-card">
+            <div class="route">Pokhara → Nepalgunj</div>
+            <div class="meta">Bus Type: AC Sleeper</div>
+            <div class="meta">Bus No: GA 5KHA 9999</div>
+            <div class="price">NPR 2200</div>
+            <button class="book-btn" onclick="handleBook('GA5KHA9999', 2200)">Book Now</button>
+        </div>
+
+        <div class="ticket-card">
+            <div class="route">Dhangadhi → Kathmandu</div>
+            <div class="meta">Bus Type: AC Deluxe</div>
+            <div class="meta">Bus No: SU 6KHA 1212</div>
+            <div class="price">NPR 2600</div>
+            <button class="book-btn" onclick="handleBook('SU6KHA1212', 2600)">Book Now</button>
+        </div>
+
+        <div class="ticket-card">
+            <div class="route">Biratnagar → Kathmandu</div>
+            <div class="meta">Bus Type: VIP Sofa AC</div>
+            <div class="meta">Bus No: KO 8KHA 5656</div>
+            <div class="price">NPR 2400</div>
+            <button class="book-btn" onclick="handleBook('KO8KHA5656', 2400)">Book Now</button>
+        </div>
+
+    </div>
+
+    <!-- Hidden eSewa payment form -->
+    <form id="eSewaForm" action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
+        <input type="text" id="amount" name="amount" value="100" required>
+        <input type="text" id="tax_amount" name="tax_amount" value="10" required>
+        <input type="text" id="total_amount" name="total_amount" value="110" required>
+        <input type="text" id="transaction_uuid" name="transaction_uuid" value="241028" required>
+        <input type="text" id="product_code" name="product_code" value="EPAYTEST" required>
+        <input type="text" id="product_service_charge" name="product_service_charge" value="0" required>
+        <input type="text" id="product_delivery_charge" name="product_delivery_charge" value="0" required>
+        <input type="text" id="success_url" name="success_url" value="https://developer.esewa.com.np/success" required>
+        <input type="text" id="failure_url" name="failure_url" value="https://developer.esewa.com.np/failure" required>
+        <input type="text" id="signed_field_names" name="signed_field_names"
+            value="total_amount,transaction_uuid,product_code" required>
+        <input type="text" id="signature" name="signature" value="i94zsd3oXF6ZsSr/kGqT4sSzYQzjj1W/waxjWyRwaME="
+            required>
+        <input value="Submit" type="submit">
+    </form>
+</body>
+
+</html>
